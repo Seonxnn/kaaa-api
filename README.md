@@ -20,6 +20,17 @@ A high-performance, robust TypeScript REST API designed to scrape metadata from 
 - 🛡️ **Advanced Proxy**: Custom M3U8 proxy with referer/origin spoofing and playlist rewriting.
 - ⚡ **Vercel Ready**: Optimized for serverless deployment.
 
+## 📈 Current Status & Architecture
+
+The scraper has been updated to handle the latest site changes (2026):
+
+- ✅ **Home Feed**: Extracted via `window.KAA` state embedded in the SSR HTML.
+- ✅ **Show Details**: Fetched via internal JSON API `GET /api/show/{slug}`.
+- ✅ **Episode Lists**: Fetched via internal JSON API `GET /api/show/{slug}/episodes?lang={lang}`.
+- ✅ **Watch/Episode Info**: Fetched via internal JSON API `GET /api/show/{slug}/episode/ep-{num}-{epSlug}`.
+- ⚠️ **Parsing Note**: Previous versions tried to parse `window.KAA` for every page, which failed as the site is now an SPA where only the home page contains full state in the HTML. The scraper now correctly targets internal API routes.
+
+
 ## 🛠️ Getting Started
 
 ### Prerequisites
@@ -61,8 +72,13 @@ The API will be available at `http://localhost:3000`.
 
 ### ℹ️ Anime Details
 `GET /api/kaa/anime/:slug`
-- **Description**: Fetches full metadata for a specific anime.
-- **Example**: `/api/kaa/anime/dr-stone-science-future-part-3-2eeb`
+- **Description**: Fetches full metadata for a specific anime, including consolidated episode lists across all locales.
+- **Example**: `/api/kaa/anime/one-piece-e498`
+
+### 📑 Episode List
+`GET /api/kaa/anime/:slug/episodes?lang={ja-JP}&page={1}`
+- **Description**: Fetches paginated episodes for a specific language.
+
 
 ### 🎬 Watch Info
 `GET /api/kaa/watch/:showSlug/:episodeSlug`

@@ -11,6 +11,10 @@ export function posterUrl(baseUrl: string, poster?: { hq?: string; sm?: string }
   return absoluteUrl(baseUrl, `/image/${kind}/${id}.webp`);
 }
 
+export function thumbnailUrl(baseUrl: string, thumbnail?: { hq?: string; sm?: string }) {
+  return posterUrl(baseUrl, thumbnail, "thumbnail");
+}
+
 export function extractKaaState(html: string): any {
   const marker = "window.KAA=";
   const start = html.indexOf(marker);

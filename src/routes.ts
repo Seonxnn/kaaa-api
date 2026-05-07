@@ -5,10 +5,12 @@ import { fetchRaw } from "./http.js";
 export const router = Router();
 const kaa = new KaaClient();
 
+// --- Health ---
 router.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
 
+// --- Home page ---
 router.get("/api/kaa/home", async (_req, res, next) => {
   try {
     res.json(await kaa.home());
@@ -17,6 +19,7 @@ router.get("/api/kaa/home", async (_req, res, next) => {
   }
 });
 
+// --- Search ---
 router.get("/api/kaa/search", async (req, res, next) => {
   try {
     const q = String(req.query.q || "");
@@ -27,6 +30,7 @@ router.get("/api/kaa/search", async (req, res, next) => {
   }
 });
 
+// --- Anime details (show info + episodes) ---
 router.get("/api/kaa/anime/:slug", async (req, res, next) => {
   try {
     res.json(await kaa.anime(req.params.slug));
@@ -35,6 +39,18 @@ router.get("/api/kaa/anime/:slug", async (req, res, next) => {
   }
 });
 
+// --- Episodes list (paginated, by language) ---
+router.get("/api/kaa/anime/:slug/episodes", async (req, res, next) => {
+  try {
+    const lang = String(req.query.lang || "ja-JP");
+    const page = Number(req.query.page || 1);
+    res.json(await kaa.fetchEpisodes(req.params.slug, lang, page));
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Episode / Watch data ---
 router.get("/api/kaa/watch/:showSlug/:episodeSlug", async (req, res, next) => {
   try {
     res.json(await kaa.watch(req.params.showSlug, req.params.episodeSlug));
@@ -43,14 +59,17 @@ router.get("/api/kaa/watch/:showSlug/:episodeSlug", async (req, res, next) => {
   }
 });
 
+// --- Stream (resolves player → manifest) ---
 router.get("/api/kaa/stream/:showSlug/:episodeSlug", async (req, res, next) => {
   try {
-    res.json(await kaa.stream(req.params.showSlug, req.params.episodeSlug, req.query.server ? String(req.query.server) : undefined));
+    const server = req.query.server ? String(req.query.server) : undefined;
+    res.json(await kaa.stream(req.params.showSlug, req.params.episodeSlug, server));
   } catch (error) {
     next(error);
   }
 });
 
+// --- M3U8 / Segment Proxy ---
 router.get("/api/kaa/proxy", async (req, res, next) => {
   try {
     const url = String(req.query.url || "");
@@ -119,7 +138,6 @@ router.get("/api/kaa/proxy", async (req, res, next) => {
 function rewritePlaylist(playlist: string, playlistUrl: string, referer?: string, origin?: string) {
   const proxify = (uri: string) => {
     const absolute = new URL(uri, playlistUrl).toString();
-    const proxyUrl = new URL("/api/kaa/proxy", "http://localhost"); // Base doesn't matter, we'll return relative path or just the search string
     const params = new URLSearchParams();
     params.set("url", absolute);
     if (referer) params.set("referer", referer);
